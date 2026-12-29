@@ -10,7 +10,7 @@ You need Node 22 or newer.
 node scripts/preview.mjs
 ```
 
-Open http://localhost:4173/max-min-mom/. In the preview, comments, ideas and votes stay in your own browser ("demo mode").
+Open http://localhost:4173/. The preview always uses "demo mode": comments, ideas and votes stay in your own browser and never reach the real site.
 
 ## How new episodes appear
 
@@ -53,7 +53,13 @@ The next run creates its episodes, pages, shelf and comment topics.
 
 1. Push this repository to `Kiana58/max-min-mom`.
 2. In **Settings > Pages**, set **Source** to **GitHub Actions**.
-3. Run the workflow. The site appears at https://kiana58.github.io/max-min-mom/.
+3. At your domain provider, point the name at GitHub Pages. In Cloudflare, set each record to **DNS only** (grey cloud) so GitHub can create the security certificate:
+   - `maxminmom.com`: four `A` records, `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`
+   - `www`: a `CNAME` record to `kiana58.github.io`
+4. In **Settings > Pages**, set **Custom domain** to `maxminmom.com`, then run the workflow straight away.
+5. When GitHub has made the certificate (minutes, sometimes up to a day), tick **Enforce HTTPS**.
+
+The site lives at https://maxminmom.com/. The address is set in two places that must match: the Pages setting above and `data/site.json`. No `CNAME` file is needed, because the site is published by GitHub Actions. The old address, https://kiana58.github.io/max-min-mom/, forwards to the new one.
 
 Until Firebase is on, the public site shows "opening soon" in place of comments and voting. Demo mode is never published, because visitors would think their messages had been sent.
 
@@ -63,12 +69,12 @@ This uses the free Firebase "Spark" plan. No payment card is needed.
 
 1. Go to https://console.firebase.google.com and create a project. Turn Google Analytics **off**.
 2. **Build > Authentication > Get started**. Under **Sign-in method**, enable **Anonymous** and **Google**.
-3. **Authentication > Settings > Authorized domains**: add `kiana58.github.io`.
+3. **Authentication > Settings > Authorized domains**: add `maxminmom.com` and `www.maxminmom.com`.
 4. **Build > Firestore Database > Create database**. Choose a location near you and **production mode**.
 5. On the Firestore **Rules** tab, replace everything with the contents of `firebase/firestore.rules` and press **Publish**. Do not skip this step: these rules are what protect the site.
 6. **Project settings > General > Your apps**: add a web app (no Hosting). Copy `apiKey`, `authDomain`, `projectId` and `appId` into `data/community.json` and change `"mode"` to `"firebase"`. These values are public by design, not passwords. GitHub may still send an alert about the API key.
 7. Push the change and wait for the site to publish.
-8. Open https://kiana58.github.io/max-min-mom/moderate/ and sign in with your Google account. It shows your user ID.
+8. Open https://maxminmom.com/moderate/ and sign in with your Google account. It shows your user ID.
 9. In **Firestore > Data**, start a collection named `owners`. Use your user ID as the **Document ID**, add no fields (or any one field), and save.
 10. Reload the moderation page and press **Add the starter questions**. Send yourself a test comment and approve it.
 

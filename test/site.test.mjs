@@ -16,8 +16,18 @@ async function files(dir) {
   return (await readdir(dir, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
 }
 
-test('every local link, image and #anchor works under the base path', async () => {
-  const { out, base } = await build({ out: join(await temp(), 'dist'), community: demo, ...quiet });
+async function rootWith(site) {
+  const root = await temp();
+  await cp(join(repo, 'data'), join(root, 'data'), { recursive: true });
+  await cp(join(repo, 'src'), join(root, 'src'), { recursive: true });
+  const file = join(root, 'data/site.json');
+  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), ...site }));
+  return root;
+}
+
+for (const basePath of ['/', '/some-folder/']) test(`every local link, image and #anchor works under ${basePath}`, async () => {
+  const { out, base } = await build({ root: await rootWith({ basePath }), community: demo, ...quiet });
+  assert.equal(base, basePath);
   const pages = (await files(out)).filter((f) => f.endsWith('.html'));
   assert.ok(pages.length >= 10);
   for (const page of pages) {
@@ -33,6 +43,19 @@ test('every local link, image and #anchor works under the base path', async () =
       await access(file);
       if (anchor) assert.ok((await readFile(file, 'utf8')).includes(`id="${anchor}"`), `missing #${anchor}`);
     }
+  }
+});
+
+test('search and share addresses use the real domain', async () => {
+  const { out } = await build({ out: join(await temp(), 'dist'), community: demo, ...quiet });
+  const home = await readFile(join(out, 'index.html'), 'utf8');
+  assert.ok(home.includes('<link rel="canonical" href="https://maxminmom.com/">'));
+  assert.ok(home.includes('property="og:image" content="https://maxminmom.com/assets/share.jpg"'));
+  const sitemap = await readFile(join(out, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('<loc>https://maxminmom.com/episodes/ask-mom/ep01/</loc>'));
+  assert.ok((await readFile(join(out, 'robots.txt'), 'utf8')).includes('Sitemap: https://maxminmom.com/sitemap.xml'));
+  for (const file of (await files(out)).filter((f) => /\.(html|js|css|xml|txt)$/.test(f))) {
+    assert.ok(!/github\.io|\/max-min-mom\//.test(await readFile(file, 'utf8')), `${file} mentions the old address`);
   }
 });
 

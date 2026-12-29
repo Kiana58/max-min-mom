@@ -399,6 +399,7 @@ ${mode === 'demo' ? '<p class="ribbon inline"><strong>Preview mode.</strong> Thi
   });
 
   await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `<url><loc>${esc(p)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.origin}${url('sitemap.xml')}\n`);
   await writeFile(join(out, '.nojekyll'), '');
   log(`Built ${paths.length} public pages (${mode} mode) in ${out}`);
   return { out, base, mode };

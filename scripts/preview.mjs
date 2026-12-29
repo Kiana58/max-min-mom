@@ -1,17 +1,18 @@
-// Builds the site and serves it under its real address path, like GitHub Pages does.
+// Builds the site and serves it on this computer, like GitHub Pages does.
+// Always in demo mode, so trying things out never touches real comments or votes.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { build } from './build.mjs';
 
 const port = Number(process.env.PORT ?? 4173);
-const community = process.env.COMMUNITY_CONFIG ? JSON.parse(await readFile(process.env.COMMUNITY_CONFIG, 'utf8')) : undefined;
+const community = process.env.COMMUNITY_CONFIG ? JSON.parse(await readFile(process.env.COMMUNITY_CONFIG, 'utf8')) : { mode: 'demo' };
 const { out, base } = await build({ out: process.env.OUT_DIR, community });
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
-  if (pathname === '/') return res.writeHead(302, { location: base }).end();
+  if (pathname === '/' && base !== '/') return res.writeHead(302, { location: base }).end();
   try {
     if (!pathname.startsWith(base)) throw new Error('outside the site');
     let file = join(out, normalize(decodeURIComponent(pathname.slice(base.length - 1))));
