@@ -1,0 +1,9 @@
+{
+  "mode": "demo",
+  "firebase": {
+    "apiKey": "",
+    "authDomain": "",
+    "projectId": "",
+    "appId": ""
+  }
+}

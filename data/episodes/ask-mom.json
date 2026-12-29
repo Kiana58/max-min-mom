@@ -1,0 +1,43 @@
+{
+  "episodes": [
+    {
+      "videoId": "kyd_-JZ6VQ8",
+      "number": 1,
+      "slug": "ep01",
+      "title": "EP01: Why Is the Sky Blue? And Who Stole the Blue at Sunset?",
+      "published": "2026-12-26T02:52:19+00:00",
+      "blurb": "Max suspects the Sun is spraying blue paint. Then a cloud turns orange, and suddenly he’s the prime suspect! Play a game of Light Pinball and find out where the blue goes at sunset.",
+      "blurbSource": "hand",
+      "tryIt": "Can you explain why a flashlight doesn’t turn your ceiling blue?",
+      "extras": [
+        {
+          "videoId": "Kap4XIuUw4M",
+          "title": "EP01: Why Is the Sky Blue (And Not Yellow or Purple)?",
+          "kind": "short"
+        }
+      ]
+    },
+    {
+      "videoId": "i41FPzsI9XQ",
+      "number": 2,
+      "slug": "ep02",
+      "title": "EP02: Do Heavier Things ALWAYS Fall Faster? The World Paper Championships",
+      "published": "2026-12-27T18:38:21+00:00",
+      "blurb": "Welcome to the World Paper Championships! Max and Min race two matching sheets, then a double-weight giant, then one cupcake liner against a stack of four. Can you guess each winner?",
+      "blurbSource": "hand",
+      "tryIt": "Hold your own race at home with paper and cupcake liners. Guess the winner before you drop them!",
+      "extras": []
+    },
+    {
+      "videoId": "mJEJVwF45KM",
+      "number": 3,
+      "slug": "ep03",
+      "title": "EP03: Why Do Onions Make You Cry? The Kitchen Mystery",
+      "published": "2026-12-29T00:20:17+00:00",
+      "blurb": "Mom is crying in the kitchen, and Detective Max is on the case! Is she sad? Is it the soup? Follow the clues with Max and Deputy Min to find out why onions make your eyes water.",
+      "blurbSource": "hand",
+      "tryIt": "Not all tears are sad. What other kinds of tears can you think of? (Cutting is always a job for a grown-up.)",
+      "extras": []
+    }
+  ]
+}

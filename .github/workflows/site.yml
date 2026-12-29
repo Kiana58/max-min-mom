@@ -1,0 +1,63 @@
+name: Update and publish the site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 */6 * * *' # every 6 hours
+  workflow_dispatch: # the "Run workflow" button
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # saves new episodes back to the repository
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Look for new episodes
+        run: node scripts/update-episodes.mjs
+      - name: Test
+        run: npm test
+      - name: Save new episodes
+        run: |
+          git add data/episodes src/assets/episodes
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Add the latest episodes'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Build
+        run: node scripts/build.mjs
+        env:
+          SITE_ENV: production
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

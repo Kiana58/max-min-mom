@@ -1,0 +1,112 @@
+rules_version = '2';
+
+// Who may do what with comments, ideas and votes.
+// - Visitors can read approved items only, and send new ones as "pending".
+// - Only accounts listed in the "owners" collection can review them. That list
+//   can be changed only in the Firebase console, never from the website.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isOwner() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && exists(/databases/$(database)/documents/owners/$(request.auth.uid));
+    }
+
+    // Plain text within a length limit, without links, emails or @ handles.
+    function okText(text, min, max) {
+      return text is string
+        && text.size() >= min && text.size() <= max
+        && !text.matches('(?is).*(https?://|www\\.|@).*');
+    }
+    function okId(id) { return id.matches('^[0-9]{13}-[a-z0-9]{10}$'); }
+
+    // Each send must also stamp limits/{uid} with this exact post, and that
+    // stamp can change only once every 20 seconds.
+    function takesTurn(post) {
+      let turn = getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data;
+      return turn.lastAt == request.time && turn.post == post;
+    }
+
+    // The owner can approve, hide, or blank a nickname. Nothing else changes.
+    function ownerReview() {
+      return isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'nickname'])
+        && request.resource.data.status in ['pending', 'approved', 'hidden']
+        && request.resource.data.nickname in ['', resource.data.nickname];
+    }
+
+    match /owners/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /limits/{uid} {
+      function stamp() {
+        return signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['lastAt', 'post'])
+          && request.resource.data.lastAt == request.time
+          && request.resource.data.post is string && request.resource.data.post.size() <= 60;
+      }
+      allow read, delete: if false;
+      allow create: if stamp();
+      allow update: if stamp() && request.time > resource.data.lastAt + duration.value(20, 's');
+    }
+
+    match /comments/{id} {
+      allow read: if resource.data.status == 'approved' || isOwner();
+      allow create: if signedIn() && okId(id) && takesTurn('comments/' + id)
+        && request.resource.data.keys().hasOnly(['target', 'nickname', 'message', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['target', 'nickname', 'message', 'status', 'createdAt'])
+        && request.resource.data.target is string
+        && request.resource.data.target.matches('^(channel|series/[a-z0-9-]{1,40}|episode/[a-z0-9-]{1,40}/[A-Za-z0-9_-]{6,20})$')
+        && okText(request.resource.data.nickname, 0, 24)
+        && okText(request.resource.data.message, 2, 500)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if ownerReview();
+      allow delete: if isOwner();
+    }
+
+    match /ideas/{id} {
+      function okIdea() {
+        return request.resource.data.keys().hasOnly(['title', 'nickname', 'status', 'votes', 'createdAt'])
+          && request.resource.data.keys().hasAll(['title', 'nickname', 'status', 'votes', 'createdAt'])
+          && okText(request.resource.data.title, 8, 120)
+          && okText(request.resource.data.nickname, 0, 24)
+          && request.resource.data.votes == 0
+          && request.resource.data.createdAt == request.time;
+      }
+      function myVote() { return /databases/$(database)/documents/ideas/$(id)/votes/$(request.auth.uid); }
+
+      // The count goes up by one only together with a first vote from this visitor.
+      function countsMyVote() {
+        return signedIn()
+          && resource.data.status == 'approved'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+          && request.resource.data.votes == resource.data.votes + 1
+          && !exists(myVote())
+          && existsAfter(myVote());
+      }
+
+      allow read: if resource.data.status == 'approved' || isOwner();
+      allow create: if (signedIn() && okId(id) && okIdea() && request.resource.data.status == 'pending' && takesTurn('ideas/' + id))
+        || (isOwner() && okIdea() && request.resource.data.status == 'approved');
+      allow update: if countsMyVote() || ownerReview();
+      allow delete: if isOwner();
+
+      match /votes/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time
+          && get(/databases/$(database)/documents/ideas/$(id)).data.status == 'approved'
+          && getAfter(/databases/$(database)/documents/ideas/$(id)).data.votes
+             == get(/databases/$(database)/documents/ideas/$(id)).data.votes + 1;
+        allow list, update, delete: if false;
+      }
+    }
+  }
+}
