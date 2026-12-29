@@ -1,9 +1,9 @@
 {
-  "mode": "demo",
+  "mode": "firebase",
   "firebase": {
-    "apiKey": "",
-    "authDomain": "",
-    "projectId": "",
-    "appId": ""
+    "apiKey": "AIzaSyDb1EfPgTkKs-v6FYqlAF9JLcCZbalBX54",
+    "authDomain": "max-min-mom.firebaseapp.com",
+    "projectId": "max-min-mom",
+    "appId": "1:676946485221:web:1da672ee0f515b8a6b990c"
   }
 }
