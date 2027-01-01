@@ -21,7 +21,7 @@ Open http://localhost:4173/. The preview always uses "demo mode": comments, idea
 3. updates titles you changed on YouTube
 4. rebuilds and publishes the site
 
-It never removes an episode. If the feed is empty, partial or down, the saved episodes stay and the run shows a warning. To remove an episode, delete its entry from the data file yourself and take the video out of the playlist.
+It never removes an episode. If the feed is empty, partial or down, the saved episodes stay and the run shows a warning. To remove an episode, delete its entry from the data file yourself and take the video out of the playlist. To keep a video off the site even if a feed still lists it, such as one you made private, also add its ID to `hidden` at the top of that file.
 
 Good to know:
 

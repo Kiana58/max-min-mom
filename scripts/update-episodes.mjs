@@ -80,6 +80,8 @@ export async function updateAll({ root = ROOT, fetchFn = fetch, log = console.lo
       } catch (err) { warn(`${series.slug}: could not read the channel feed (${err.message})`); }
     }
 
+    // Videos taken off the site stay off, even if an old copy of a feed still lists them.
+    videos = videos.filter((v) => !data.hidden?.includes(v.videoId));
     const { episodes, changes } = mergeEpisodes(data.episodes, videos);
     if (episodes.length < data.episodes.length) throw new Error('refusing to save fewer episodes than before');
     if (changes.length || !(await exists(file))) {

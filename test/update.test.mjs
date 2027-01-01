@@ -121,6 +121,19 @@ test('a Short in the playlist joins its episode', async () => {
   assert.deepEqual(r.episodes[1].extras, [{ videoId: 'SHORT000002', title: 'EP02: Quick one', kind: 'short' }]);
 });
 
+test('a video listed as hidden is not added back', async () => {
+  const r = await run({
+    playlist: feed([{ id: 'HIDDENSHORT', title: 'EP02: Old one', short: true }, { id: 'SHORT000002', title: 'EP02: Quick one', short: true }]),
+    setup: async (root) => {
+      const file = join(root, 'data/episodes/ask-mom.json');
+      const data = JSON.parse(await readFile(file, 'utf8'));
+      await writeFile(file, JSON.stringify({ hidden: ['HIDDENSHORT'], ...data }));
+    },
+  });
+  assert.deepEqual(r.episodes[1].extras.map((x) => x.videoId), ['SHORT000002']);
+  assert.deepEqual(JSON.parse(r.after).hidden, ['HIDDENSHORT']);
+});
+
 test('duplicate numbers, missing numbers and hidden videos are handled', async () => {
   const r = await run({ playlist: feed([
     { id: 'DUPLICATE01', title: 'EP01: Again' },

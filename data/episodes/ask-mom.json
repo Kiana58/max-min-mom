@@ -1,4 +1,7 @@
 {
+  "hidden": [
+    "Kap4XIuUw4M"
+  ],
   "episodes": [
     {
       "videoId": "kyd_-JZ6VQ8",
@@ -9,13 +12,7 @@
       "blurb": "Max suspects the Sun is spraying blue paint. Then a cloud turns orange, and suddenly he’s the prime suspect! Play a game of Light Pinball and find out where the blue goes at sunset.",
       "blurbSource": "hand",
       "tryIt": "Can you explain why a flashlight doesn’t turn your ceiling blue?",
-      "extras": [
-        {
-          "videoId": "Kap4XIuUw4M",
-          "title": "EP01: Why Is the Sky Blue (And Not Yellow or Purple)?",
-          "kind": "short"
-        }
-      ]
+      "extras": []
     },
     {
       "videoId": "i41FPzsI9XQ",
